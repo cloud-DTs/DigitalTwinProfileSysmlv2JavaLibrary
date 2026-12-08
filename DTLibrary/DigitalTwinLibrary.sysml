@@ -55,6 +55,7 @@ library package DigitalTwinLibrary{
     abstract attribute customPayload:ScalarValues::String;
     abstract part componentTopic:LibTwinComponent;
     abstract attribute externalTopic:ScalarValues::String;
+    abstract attribute attributeTopic:LibDTAttributes;
     abstract attribute useExternalTopic:ScalarValues::Boolean;
     abstract attribute feedbackTopicType:FeedbackTopicType;
     abstract attribute inputParameters:LibDTAttributes[0..*];
@@ -72,6 +73,7 @@ library package DigitalTwinLibrary{
         abstract attribute redefines customPayload[0..1];
         abstract attribute redefines feedbackTopicType[0..1];
         abstract part redefines componentTopic[0..1];
+        abstract attribute redefines attributeTopic[0..1];
         abstract attribute redefines externalTopic[0..1];
     }
 
@@ -92,6 +94,7 @@ library package DigitalTwinLibrary{
         EXTERN;
         INTERN;
         NOFEEDBACK;
+        ATTRIBUTE;
     }
     attribute def LibDTAttributes{
         attribute dataType:AttributeDataType[0..1];

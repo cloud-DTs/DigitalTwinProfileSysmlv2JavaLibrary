@@ -4,7 +4,10 @@ import lombok.Getter;
 
 public enum EnumFeedbackTopicType implements TwinEnum {
 
-	EXTERN("EXTERN"), INTERN("INTERN"), NOFEEDBACK("NOFEEDBACK");
+	EXTERN("EXTERN"),
+	INTERN("INTERN"),
+	NOFEEDBACK("NOFEEDBACK"),
+	ATTRIBUTE("ATTRIBUTE");
 	@Getter
 	private final String stringRepresentation;
 

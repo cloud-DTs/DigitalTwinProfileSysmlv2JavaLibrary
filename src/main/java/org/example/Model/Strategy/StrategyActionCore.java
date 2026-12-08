@@ -5,6 +5,8 @@ import Model.AbstractType;
 import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
+
+import org.example.Model.Attribute.*;
 import org.example.Model.DTCore;
 import lombok.Getter;
 import org.example.Model.Expression.TwinLiteralStringUsage;
@@ -12,10 +14,6 @@ import org.example.Model.Expression.TwinLiteralStringUsage;
 import org.omg.sysml.lang.sysml.Feature;
 import org.omg.sysml.lang.sysml.Type;
 import Model.Slots;
-import org.example.Model.Attribute.InputParameterUsage;
-import org.example.Model.Attribute.OutputParameterUsage;
-import org.example.Model.Attribute.TwinAttributeBooleanUsage;
-import org.example.Model.Attribute.TwinAttributeStringUsage;
 import org.example.Model.Component.ComponentTopicUsage;
 import org.example.Model.Enums.EnumFeedbackTopicTypeUsage;
 import org.example.Model.Enums.EnumStrategyTypeUsage;
@@ -37,6 +35,7 @@ public class StrategyActionCore extends DTCore {
 	@Getter private Optional<EnumFeedbackTopicTypeUsage> feedbackTopicType = Optional.empty();
 	@Getter private Optional<ComponentTopicUsage> componentTopic = Optional.empty();
 	@Getter private Optional<TwinAttributeStringUsage> externalTopic = Optional.empty();
+	@Getter private Optional<MeasureReferenceUsage> attributeTopic = Optional.empty();
 
 	public StrategyActionCore(Type sysmlElement, Mapper mapper) {
 		super(sysmlElement, mapper);
@@ -56,6 +55,7 @@ public class StrategyActionCore extends DTCore {
 		feedbackTopicType = Slots.atMostOne(owner, "feedbackTopicType", slot(mapper.mapSlot("feedbackTopicType", owner, EnumFeedbackTopicTypeUsage.class)));
 		componentTopic = Slots.atMostOne(owner, "componentTopic", slot(mapper.mapSlot("componentTopic", owner, ComponentTopicUsage.class)));
 		externalTopic = Slots.atMostOne(owner, "externalTopic", slot(mapper.mapSlot("externalTopic", owner, TwinAttributeStringUsage.class)));
+		attributeTopic = Slots.atMostOne(owner, "attributeTopic", slot(mapper.mapSlot("attributeTopic", owner, MeasureReferenceUsage.class)));
 	}
 
 	private void testPath(TwinAttributeStringUsage pathToCode) {
