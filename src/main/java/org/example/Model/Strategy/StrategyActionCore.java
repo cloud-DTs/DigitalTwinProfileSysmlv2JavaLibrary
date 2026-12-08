@@ -9,6 +9,8 @@ import java.nio.file.Path;
 import org.example.Model.Attribute.*;
 import org.example.Model.DTCore;
 import lombok.Getter;
+import org.example.Model.Enums.EnumAttributeUsage;
+import org.example.Model.Enums.EnumFeedbackTopicType;
 import org.example.Model.Expression.TwinLiteralStringUsage;
 
 import org.omg.sysml.lang.sysml.Feature;
@@ -19,6 +21,7 @@ import org.example.Model.Enums.EnumFeedbackTopicTypeUsage;
 import org.example.Model.Enums.EnumStrategyTypeUsage;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 // slots of DigitalTwinLibrary::LibTwinStrategyAction
@@ -56,6 +59,33 @@ public class StrategyActionCore extends DTCore {
 		componentTopic = Slots.atMostOne(owner, "componentTopic", slot(mapper.mapSlot("componentTopic", owner, ComponentTopicUsage.class)));
 		externalTopic = Slots.atMostOne(owner, "externalTopic", slot(mapper.mapSlot("externalTopic", owner, TwinAttributeStringUsage.class)));
 		attributeTopic = Slots.atMostOne(owner, "attributeTopic", slot(mapper.mapSlot("attributeTopic", owner, AttributeTopicUsage.class)));
+		validateFeedback();
+	}
+
+	private void validateFeedback() {
+		EnumFeedbackTopicType type = feedbackTopicType.flatMap(EnumAttributeUsage::getValue).orElse(EnumFeedbackTopicType.NOFEEDBACK);
+		Map<String, Boolean> targets = Map.of(
+				"componentTopic", componentTopic.isPresent(),
+				"externalTopic", externalTopic.isPresent(),
+				"attributeTopic", attributeTopic.isPresent());
+		String required = switch (type) {
+			case INTERN -> "componentTopic";
+			case EXTERN -> "externalTopic";
+			case ATTRIBUTE -> "attributeTopic";
+			case NOFEEDBACK -> null;
+		};
+		String where = this.sysmlElement.path();
+		if (required != null && !targets.get(required)) {
+			throw new IllegalArgumentException("%s: feedbackTopicType %s requires %s".formatted(where, type, required));
+		}
+		targets.forEach((slot, set) -> {
+			if (set && !slot.equals(required)) {
+				throw new IllegalArgumentException("%s: %s is not allowed with feedbackTopicType %s".formatted(where, slot, type));
+			}
+		});
+		if (type == EnumFeedbackTopicType.NOFEEDBACK && customPayload.isPresent()) {
+			throw new IllegalArgumentException("%s: customPayload is not allowed with feedbackTopicType NOFEEDBACK".formatted(where));
+		}
 	}
 
 	private void testPath(TwinAttributeStringUsage pathToCode) {
