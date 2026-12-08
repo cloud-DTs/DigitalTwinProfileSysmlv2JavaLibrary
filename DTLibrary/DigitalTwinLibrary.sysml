@@ -57,25 +57,35 @@ library package DigitalTwinLibrary{
     abstract attribute externalTopic:ScalarValues::String;
     abstract attribute attributeTopic:LibDTAttributes;
     abstract attribute useExternalTopic:ScalarValues::Boolean;
-    abstract attribute feedbackTopicType:FeedbackTopicType;
+
     abstract attribute inputParameters:LibDTAttributes[0..*];
     abstract attribute constInputParameters:ConstAttributes[0..*];
     abstract attribute outputParameters:LibDTAttributes[0..*];
 
-    abstract part def LibTwinStrategyAction{
-        abstract attribute redefines name;
-        abstract attribute redefines description[0..1];
-        abstract attribute redefines external;
-        abstract attribute redefines pathToCode;
-        abstract attribute redefines inputParameters[0..*];
-        abstract attribute redefines outputParameters[0..*];
-        abstract attribute redefines strategyType;
-        abstract attribute redefines customPayload[0..1];
-        abstract attribute redefines feedbackTopicType[0..1];
-        abstract part redefines componentTopic[0..1];
-        abstract attribute redefines attributeTopic[0..1];
-        abstract attribute redefines externalTopic[0..1];
+    abstract part def LibFeedback{
+          abstract attribute redefines customPayload[0..1];
+        }
+    part def LibComponentFeedback :> LibFeedback{
+        abstract part redefines componentTopic;
     }
+    part def LibExternalFeedback :> LibFeedback{
+        abstract attribute redefines externalTopic;
+    }
+    part def LibAttributeFeedback :> LibFeedback{
+        abstract attribute redefines attributeTopic;
+    }
+    abstract part feedback[0..1] : LibFeedback;
+
+        abstract part def LibTwinStrategyAction{
+            abstract attribute redefines name;
+            abstract attribute redefines description[0..1];
+            abstract attribute redefines external;
+            abstract attribute redefines pathToCode;
+            abstract attribute redefines inputParameters[0..*];
+            abstract attribute redefines outputParameters[0..*];
+            abstract attribute redefines strategyType;
+            abstract part redefines feedback[0..1];
+        }
 
 
 
@@ -88,13 +98,6 @@ library package DigitalTwinLibrary{
         VECTOR_INTEGER;
         VECTOR_STRING;
 
-    }
-
-    enum def FeedbackTopicType :> TwinEnum{
-        EXTERN;
-        INTERN;
-        NOFEEDBACK;
-        ATTRIBUTE;
     }
     attribute def LibDTAttributes{
         attribute dataType:AttributeDataType[0..1];

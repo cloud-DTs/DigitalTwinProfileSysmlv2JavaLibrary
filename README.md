@@ -27,9 +27,9 @@ Add both repositories (this library and SysmlModelParser, which it depends on) a
 </repositories>
 
 <dependency>
-    <groupId>org.example</groupId>
-    <artifactId>sysml-digital-twin-profile</artifactId>
-    <version>VERSION</version>
+<groupId>org.example</groupId>
+<artifactId>sysml-digital-twin-profile</artifactId>
+<version>VERSION</version>
 </dependency>
 ```
 
@@ -55,8 +55,8 @@ DTLibraryParser parser = new DTLibraryParser();
 ResultConverter result = parser.parse("path/to/model");
 
 for (TwinDefinition twin : result.getByType(TwinDefinition.class)) {
-    if (twin.isLibrary()) continue;
-    twin.getEntities();
+		if (twin.isLibrary()) continue;
+		twin.getEntities();
     twin.getConditions();
 }
 ```
@@ -76,6 +76,16 @@ Create the parser once and call `parse` for every model; each call replaces the 
 * `outputParameters` is typed `LibDTAttributes`, like `inputParameters`,
 * the enums specialize the new `abstract attribute def TwinEnum`,
 * list slots carry `[0..*]` on their redefinitions, optional slots `[0..1]`.
+
+Since version 2.0.0 the feedback of a strategy action is a part `feedback` typed by a class instead of the enum `FeedbackTopicType` with optional topics. Each kind of feedback owns exactly its own target:
+
+| Class | Target | Result of the strategy action |
+|---|---|---|
+| `LibComponentFeedback` | `componentTopic`, a component | sent to the device of the component |
+| `LibExternalFeedback` | `externalTopic`, a string | sent to the given MQTT topic |
+| `LibAttributeFeedback` | `attributeTopic`, a measure or const attribute | written into the attribute of the twin |
+
+All three inherit `customPayload` from the abstract `LibFeedback`. A strategy action without feedback leaves `feedback` out. `FeedbackTopicType`, `feedbackTopicType` and the topic slots of `LibTwinStrategyAction` are removed, so models of version 1.x have to be migrated.
 
 # Modeling
 
@@ -102,8 +112,9 @@ Definitions use the capitalized keyword, usages the lowercase one:
         :>> operator = ComparisonOperator::EQUAL;
         :>> rightOperand = KebaP30.maxConsumption;
         :>> stopCharging {
-            :>> feedbackTopicType = FeedbackTopicType::INTERN;
-            :>> componentTopic = KebaP30.p13;
+            :>> feedback : LibComponentFeedback {
+                :>> componentTopic = KebaP30.p13;
+            }
             in1 :> inputParameters = KebaP30.p13.power;
             out1 :> outputParameters = KebaP30.p13.power;
         }
@@ -125,7 +136,10 @@ All classes live under `org.example.Model`. Every element offers `getId()` (dete
 | Measure attribute | `MeasureAttributeDefinition`, `MeasureAttributeUsage` | `getDataType()` |
 | Const attribute | `ConstAttributeDefinition`, `ConstAttributeUsage` | `getDataType()`, `getValue()` |
 | Condition | `ConditionDefinition`, `ConditionUsage` | `getLeftOperand()`, `getOperator()`, `getRightOperand()`, `getStrategyActions()` |
-| Strategy action | `StrategyActionDefinition`, `StrategyActionUsage` | `getActionName()`, `getPathToCode()`, `getExternal()`, `getStrategyType()`, `getDescription()`, `getCustomPayload()`, `getFeedbackTopicType()`, `getComponentTopic()`, `getExternalTopic()`, `getInputParameters()`, `getOutputParameters()` |
+| Strategy action | `StrategyActionDefinition`, `StrategyActionUsage` | `getActionName()`, `getPathToCode()`, `getExternal()`, `getStrategyType()`, `getDescription()`, `getFeedback()`, `getInputParameters()`, `getOutputParameters()` |
+| Component feedback | `ComponentFeedBackDefinition`, `ComponentFeedBackUsage` | `getCustomPayload()`, `getComponentTopic()` |
+| External feedback | `ExternalFeedBackDefinition`, `ExternalFeedBackUsage` | `getCustomPayload()`, `getExternalTopic()` |
+| Attribute feedback | `AttributeFeedBackDefinition`, `AttributeFeedBackUsage` | `getCustomPayload()`, `getAttributeTopic()` |
 
 Values:
 
@@ -133,6 +147,8 @@ Values:
 * Enum attributes (`EnumAttributeDataTypeUsage`, `EnumComparisonOperatorUsage`, ...) return the Java enum with `getValue()`.
 * `LeftOperandUsage`, `RightOperandUsage`, `InputParameterUsage` and `OutputParameterUsage` return the referenced measure or const attribute with `getReference()`.
 * `ComponentTopicUsage` returns the referenced component with `getReference()`.
+* `AttributeTopicUsage` returns the referenced measure or const attribute with `getReference()`.
+* `getFeedback()` returns the `FeedBackUsage` of the strategy action; its class tells the kind of feedback.
 
 A reference resolves to the mapped instance itself: `getReference()` of `KebaP30.p13.power` has the same id as `power` in `getMeasurements()` of `p13`.
 
@@ -142,7 +158,8 @@ Besides the SysML validation, `parse` rejects
 
 * a feature that fits no slot of its owner, for example a `#measureAttribute` directly in an entity or a `#constAttribute` in a component,
 * a value that is not a literal in a plain attribute (references and calculations),
-* a value that is not a plain reference in operands, parameters and the component topic,
+* a value that is not a plain reference in operands, parameters, the component topic and the attribute topic,
+* a feedback without its target, for example a `LibAttributeFeedback` without `attributeTopic`,
 * a missing `name`, `pathToCode`, `external` or `strategyType` of a strategy action, and a single valued slot given twice,
 * incompatible typings of one element (`MultiType`).
 

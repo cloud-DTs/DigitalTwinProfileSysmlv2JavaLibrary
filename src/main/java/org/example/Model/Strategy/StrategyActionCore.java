@@ -9,19 +9,15 @@ import java.nio.file.Path;
 import org.example.Model.Attribute.*;
 import org.example.Model.DTCore;
 import lombok.Getter;
-import org.example.Model.Enums.EnumAttributeUsage;
-import org.example.Model.Enums.EnumFeedbackTopicType;
 import org.example.Model.Expression.TwinLiteralStringUsage;
 
+import org.example.Model.Strategy.FeedBack.FeedBackUsage;
 import org.omg.sysml.lang.sysml.Feature;
 import org.omg.sysml.lang.sysml.Type;
 import Model.Slots;
-import org.example.Model.Component.ComponentTopicUsage;
-import org.example.Model.Enums.EnumFeedbackTopicTypeUsage;
 import org.example.Model.Enums.EnumStrategyTypeUsage;
 
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
 // slots of DigitalTwinLibrary::LibTwinStrategyAction
@@ -34,11 +30,7 @@ public class StrategyActionCore extends DTCore {
 	@Getter private List<InputParameterUsage> inputParameters = List.of();
 	@Getter private List<OutputParameterUsage> outputParameters = List.of();
 	@Getter private EnumStrategyTypeUsage strategyType;
-	@Getter private Optional<TwinAttributeStringUsage> customPayload = Optional.empty();
-	@Getter private Optional<EnumFeedbackTopicTypeUsage> feedbackTopicType = Optional.empty();
-	@Getter private Optional<ComponentTopicUsage> componentTopic = Optional.empty();
-	@Getter private Optional<TwinAttributeStringUsage> externalTopic = Optional.empty();
-	@Getter private Optional<AttributeTopicUsage> attributeTopic = Optional.empty();
+	@Getter private Optional<FeedBackUsage> feedback = Optional.empty();
 
 	public StrategyActionCore(Type sysmlElement, Mapper mapper) {
 		super(sysmlElement, mapper);
@@ -54,39 +46,9 @@ public class StrategyActionCore extends DTCore {
 		inputParameters = slot(mapper.mapSlot("inputParameters", owner, InputParameterUsage.class));
 		outputParameters = slot(mapper.mapSlot("outputParameters", owner, OutputParameterUsage.class));
 		strategyType = Slots.exactlyOne(owner, "strategyType", slot(mapper.mapSlot("strategyType", owner, EnumStrategyTypeUsage.class)));
-		customPayload = Slots.atMostOne(owner, "customPayload", slot(mapper.mapSlot("customPayload", owner, TwinAttributeStringUsage.class)));
-		feedbackTopicType = Slots.atMostOne(owner, "feedbackTopicType", slot(mapper.mapSlot("feedbackTopicType", owner, EnumFeedbackTopicTypeUsage.class)));
-		componentTopic = Slots.atMostOne(owner, "componentTopic", slot(mapper.mapSlot("componentTopic", owner, ComponentTopicUsage.class)));
-		externalTopic = Slots.atMostOne(owner, "externalTopic", slot(mapper.mapSlot("externalTopic", owner, TwinAttributeStringUsage.class)));
-		attributeTopic = Slots.atMostOne(owner, "attributeTopic", slot(mapper.mapSlot("attributeTopic", owner, AttributeTopicUsage.class)));
-		validateFeedback();
+		feedback = Slots.atMostOne(owner, "feedback", slot(mapper.mapSlot("feedback", owner, FeedBackUsage.class)));
 	}
 
-	private void validateFeedback() {
-		EnumFeedbackTopicType type = feedbackTopicType.flatMap(EnumAttributeUsage::getValue).orElse(EnumFeedbackTopicType.NOFEEDBACK);
-		Map<String, Boolean> targets = Map.of(
-				"componentTopic", componentTopic.isPresent(),
-				"externalTopic", externalTopic.isPresent(),
-				"attributeTopic", attributeTopic.isPresent());
-		String required = switch (type) {
-			case INTERN -> "componentTopic";
-			case EXTERN -> "externalTopic";
-			case ATTRIBUTE -> "attributeTopic";
-			case NOFEEDBACK -> null;
-		};
-		String where = this.sysmlElement.path();
-		if (required != null && !targets.get(required)) {
-			throw new IllegalArgumentException("%s: feedbackTopicType %s requires %s".formatted(where, type, required));
-		}
-		targets.forEach((slot, set) -> {
-			if (set && !slot.equals(required)) {
-				throw new IllegalArgumentException("%s: %s is not allowed with feedbackTopicType %s".formatted(where, slot, type));
-			}
-		});
-		if (type == EnumFeedbackTopicType.NOFEEDBACK && customPayload.isPresent()) {
-			throw new IllegalArgumentException("%s: customPayload is not allowed with feedbackTopicType NOFEEDBACK".formatted(where));
-		}
-	}
 
 	private void testPath(TwinAttributeStringUsage pathToCode) {
 		pathToCode.getExpression().filter(TwinLiteralStringUsage.class::isInstance).map(TwinLiteralStringUsage.class::cast)
