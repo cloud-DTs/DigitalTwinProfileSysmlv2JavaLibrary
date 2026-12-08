@@ -6,7 +6,9 @@ package MetaModelDigitalTwin {
     public import DigitalTwinLibrary::LibTwinDataBaseType;
     public import DigitalTwinLibrary::ComparisonOperator;
     public import DigitalTwinLibrary::StrategyType;
-    public import DigitalTwinLibrary::FeedbackTopicType;
+    public import DigitalTwinLibrary::LibComponentFeedback;
+    public import DigitalTwinLibrary::LibExternalFeedback;
+    public import DigitalTwinLibrary::LibAttributeFeedback;
 
 
     metadata def Twin specializes SemanticMetadata {

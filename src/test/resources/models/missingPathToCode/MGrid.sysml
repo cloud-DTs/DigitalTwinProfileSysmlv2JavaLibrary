@@ -97,8 +97,9 @@ package MGrid {
             :>>operator = ComparisonOperator::EQUAL;
             :>>rightOperand = KebaP30.maxConsumption;
             :>>stopCharging{
-                :>> feedbackTopicType = FeedbackTopicType::INTERN;
-                :>> componentTopic = KebaP30.p13;
+                :>> feedback : LibComponentFeedback {
+                    :>> componentTopic = KebaP30.p13;
+                }
                 test2:> inputParameters = KebaP30.p13.power;
                 test3:> inputParameters = KebaP30.p13.power;
             }

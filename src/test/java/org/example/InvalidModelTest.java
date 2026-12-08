@@ -50,4 +50,14 @@ public class InvalidModelTest extends AbstractDTLibraryTest {
 	public void featureWithoutSlotIsRejected() {
 		assertFails(IllegalArgumentException.class, "measureAttributeInEntity", "'temperature' does not fit any slot");
 	}
+
+	@Test
+	public void feedbackNeedsItsTarget() {
+		assertFails(IllegalStateException.class, "attributeFeedbackWithoutTarget", "slot 'attributeTopic' is required exactly once");
+	}
+
+	@Test
+	public void feedbackTakesOnlyItsOwnTarget() {
+		assertThrows(Exception.class, () -> parse("componentTopicInAttributeFeedback"));
+	}
 }
