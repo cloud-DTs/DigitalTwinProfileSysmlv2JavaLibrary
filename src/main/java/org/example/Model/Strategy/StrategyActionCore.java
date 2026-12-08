@@ -35,7 +35,7 @@ public class StrategyActionCore extends DTCore {
 	@Getter private Optional<EnumFeedbackTopicTypeUsage> feedbackTopicType = Optional.empty();
 	@Getter private Optional<ComponentTopicUsage> componentTopic = Optional.empty();
 	@Getter private Optional<TwinAttributeStringUsage> externalTopic = Optional.empty();
-	@Getter private Optional<MeasureReferenceUsage> attributeTopic = Optional.empty();
+	@Getter private Optional<AttributeTopicUsage> attributeTopic = Optional.empty();
 
 	public StrategyActionCore(Type sysmlElement, Mapper mapper) {
 		super(sysmlElement, mapper);
@@ -55,7 +55,7 @@ public class StrategyActionCore extends DTCore {
 		feedbackTopicType = Slots.atMostOne(owner, "feedbackTopicType", slot(mapper.mapSlot("feedbackTopicType", owner, EnumFeedbackTopicTypeUsage.class)));
 		componentTopic = Slots.atMostOne(owner, "componentTopic", slot(mapper.mapSlot("componentTopic", owner, ComponentTopicUsage.class)));
 		externalTopic = Slots.atMostOne(owner, "externalTopic", slot(mapper.mapSlot("externalTopic", owner, TwinAttributeStringUsage.class)));
-		attributeTopic = Slots.atMostOne(owner, "attributeTopic", slot(mapper.mapSlot("attributeTopic", owner, MeasureReferenceUsage.class)));
+		attributeTopic = Slots.atMostOne(owner, "attributeTopic", slot(mapper.mapSlot("attributeTopic", owner, AttributeTopicUsage.class)));
 	}
 
 	private void testPath(TwinAttributeStringUsage pathToCode) {

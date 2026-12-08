@@ -21,5 +21,5 @@ public interface StrategyActionCoreApi extends CoreApi<StrategyActionCore> {
 	default Optional<EnumFeedbackTopicTypeUsage> getFeedbackTopicType() { return getCore().getFeedbackTopicType(); }
 	default Optional<ComponentTopicUsage> getComponentTopic() { return getCore().getComponentTopic(); }
 	default Optional<TwinAttributeStringUsage> getExternalTopic() { return getCore().getExternalTopic(); }
-	default Optional<MeasureReferenceUsage> getAttributeTopic() { return getCore().getAttributeTopic(); }
+	default Optional<AttributeTopicUsage> getAttributeTopic() { return getCore().getAttributeTopic(); }
 }
