@@ -1,10 +1,7 @@
 package org.example.Model.Strategy;
 
 import Model.Core.CoreApi;
-import org.example.Model.Attribute.InputParameterUsage;
-import org.example.Model.Attribute.OutputParameterUsage;
-import org.example.Model.Attribute.TwinAttributeBooleanUsage;
-import org.example.Model.Attribute.TwinAttributeStringUsage;
+import org.example.Model.Attribute.*;
 import org.example.Model.Component.ComponentTopicUsage;
 import org.example.Model.Enums.EnumFeedbackTopicTypeUsage;
 import org.example.Model.Enums.EnumStrategyTypeUsage;
@@ -24,4 +21,5 @@ public interface StrategyActionCoreApi extends CoreApi<StrategyActionCore> {
 	default Optional<EnumFeedbackTopicTypeUsage> getFeedbackTopicType() { return getCore().getFeedbackTopicType(); }
 	default Optional<ComponentTopicUsage> getComponentTopic() { return getCore().getComponentTopic(); }
 	default Optional<TwinAttributeStringUsage> getExternalTopic() { return getCore().getExternalTopic(); }
+	default Optional<MeasureReferenceUsage> getAttributeTopic() { return getCore().getAttributeTopic(); }
 }
