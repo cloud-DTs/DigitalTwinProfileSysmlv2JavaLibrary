@@ -29,8 +29,11 @@ public abstract class FeedBackCore extends DTCore {
 	protected void fillDTSlots(AbstractType<?, ?> owner, List<Feature> features) {
 		customPayload = Slots.atMostOne(owner, "customPayload", slot(mapper.mapSlot("customPayload", owner, TwinAttributeStringUsage.class)));
 		fillTarget(owner);
+		if (isTargetEmpty())
+			throw new IllegalArgumentException("Feedback '%s': topic is empty".formatted(owner.getName()));
 		checkCustomPayloadIsJsonObject(owner);
 	}
+	protected abstract boolean isTargetEmpty();
 
 	private void checkCustomPayloadIsJsonObject(AbstractType<?, ?> owner) {
 		String raw = customPayload.flatMap(TwinAttributeStringUsage::getExpression)

@@ -23,8 +23,9 @@ public class ConditionUsage extends Usage<ConditionCore, Feature, ConditionDefin
 	@Override
 	public void fillSlots() {
 		super.fillSlots();
-		if (getStrategyActions().isEmpty()) {
+		if (getStrategyActions().isEmpty())
 			throw new IllegalArgumentException("Condition '%s' has no strategy actions".formatted(getName()));
-		}
+		if (getLeftOperand().isEmpty() || getRightOperand().isEmpty())
+			throw new IllegalArgumentException("Condition '%s' needs a leftOperand and a rightOperand".formatted(getName()));
 	}
 }

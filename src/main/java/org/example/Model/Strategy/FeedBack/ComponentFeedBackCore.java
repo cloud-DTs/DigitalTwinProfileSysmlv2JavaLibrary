@@ -13,6 +13,11 @@ public class ComponentFeedBackCore extends FeedBackCore {
 		super(sysmlElement, mapper);
 	}
 
+	@Override
+	protected boolean isTargetEmpty() {
+		return componentTopic == null || componentTopic.getReference().isEmpty();
+	}
+
 	@Getter private ComponentTopicUsage componentTopic;
 
 	@Override

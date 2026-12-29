@@ -13,6 +13,11 @@ public class AttributeFeedBackCore extends FeedBackCore {
 		super(sysmlElement, mapper);
 	}
 
+	@Override
+	protected boolean isTargetEmpty() {
+		return attributeTopic == null || attributeTopic.getReference().isEmpty();
+	}
+
 	@Getter private AttributeTopicUsage attributeTopic;
 
 	@Override

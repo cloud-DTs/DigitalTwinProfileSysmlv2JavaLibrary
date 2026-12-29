@@ -13,6 +13,11 @@ public class ExternalFeedBackCore extends FeedBackCore {
 		super(sysmlElement, mapper);
 	}
 
+	@Override
+	protected boolean isTargetEmpty() {
+		return externalTopic == null || externalTopic.getExpression().isEmpty() || externalTopic.getExpression().get().getValue() == null || externalTopic.getExpression().get().getValue().isEmpty();
+	}
+
 	@Getter private TwinAttributeStringUsage externalTopic;
 
 	@Override
