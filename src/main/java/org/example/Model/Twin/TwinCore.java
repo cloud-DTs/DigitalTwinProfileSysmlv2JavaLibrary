@@ -37,6 +37,14 @@ public class TwinCore extends DTCore {
 		hotDatabaseRetentionDays = Slots.atMostOne(owner, "hotDatabaseRetentionDays", slot(mapper.mapSlot("hotDatabaseRetentionDays", owner, TwinAttributeIntegerUsage.class)));
 		coldDataBaseType = Slots.atMostOne(owner, "coldDataBaseType", slot(mapper.mapSlot("coldDataBaseType", owner, EnumLibTwinDataBaseTypeUsage.class)));
 		coldDatabaseRetentionDays = Slots.atMostOne(owner, "coldDatabaseRetentionDays", slot(mapper.mapSlot("coldDatabaseRetentionDays", owner, TwinAttributeIntegerUsage.class)));
+
+		checkNameLength();
+	}
+
+	private void checkNameLength() {
+		if(sysmlElement.getName().length() > 10){
+			throw new IllegalArgumentException("Twin name '%s' is longer than 10 characters".formatted(sysmlElement.getName()));
+		}
 	}
 
 }

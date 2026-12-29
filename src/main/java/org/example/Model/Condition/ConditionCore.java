@@ -35,4 +35,6 @@ public class ConditionCore extends DTCore {
 		strategyActions = slot(Slots.mapAll(mapper, owner, features, StrategyActionUsage.class));
 	}
 
+
+
 }

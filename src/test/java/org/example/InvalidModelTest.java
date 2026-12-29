@@ -13,12 +13,13 @@ public class InvalidModelTest extends AbstractDTLibraryTest {
 	}
 
 	@Test
-	public void testConstAttributeHasNoStringValue(){
-		assertFails(IllegalArgumentException.class, "constAttributeHasNoStringValue", "expected LiteralUsage");	}
+	public void testConstAttributeHasNoStringValue() {
+		assertFails(IllegalArgumentException.class, "constAttributeHasNoStringValue", "expected TwinLiteralStringUsage");
+	}
 
 	@Test
 	public void plainAttributeTakesNoReference() {
-		assertFails(IllegalArgumentException.class, "referenceInPlainAttribute", "expected LiteralUsage");
+		assertFails(IllegalArgumentException.class, "referenceInPlainAttribute", "expected TwinLiteralIntegerUsage");
 	}
 
 	@Test

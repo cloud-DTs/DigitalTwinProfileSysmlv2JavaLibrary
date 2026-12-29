@@ -47,6 +47,7 @@ public class StrategyActionCore extends DTCore {
 		outputParameters = slot(mapper.mapSlot("outputParameters", owner, OutputParameterUsage.class));
 		strategyType = Slots.exactlyOne(owner, "strategyType", slot(mapper.mapSlot("strategyType", owner, EnumStrategyTypeUsage.class)));
 		feedback = Slots.atMostOne(owner, "feedback", slot(mapper.mapSlot("feedback", owner, FeedBackUsage.class)));
+
 	}
 
 

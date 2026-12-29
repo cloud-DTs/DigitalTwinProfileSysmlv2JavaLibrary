@@ -10,7 +10,6 @@ import org.omg.sysml.lang.sysml.Feature;
 
 import java.util.Optional;
 
-// attribute whose value is a reference to a measure or const attribute, e.g. leftOperand = KebaP30.p13.power
 public abstract class MeasureReferenceUsage extends MeasureAttributeUsage<MeasureAttributeCore, MeasureAttributeDefinition<?>> {
 
 	private static final Class<ReferenceUsage<?>> REFERENCE = Slots.rawClassOf(ReferenceUsage.class);
@@ -23,9 +22,13 @@ public abstract class MeasureReferenceUsage extends MeasureAttributeUsage<Measur
 	}
 
 	@Override
-	protected void mapExpression() {
+	public void fillSlots() {
+		super.fillSlots();
+		mapReference();
+	}
+
+	protected void mapReference() {
 		Optional<ReferenceUsage<?>> value = instance.mapOwnedElement(Expression.class, this, REFERENCE).stream().findFirst();
-		expression = value.<ExpressionUsage<?>>map(referenceUsage -> referenceUsage);
 		if (value.isEmpty()) return;
 		if (!MEASURE.isInstance(value.get().getTarget())) {
 			throw new IllegalArgumentException("'%s' has to reference a measure or const attribute, found '%s'"

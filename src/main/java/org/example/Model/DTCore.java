@@ -3,16 +3,12 @@ package org.example.Model;
 import Mapper.Mapper;
 import Model.AbstractType;
 import Model.Core.Core;
-import org.omg.sysml.lang.sysml.Element;
-import org.omg.sysml.lang.sysml.Feature;
-import org.omg.sysml.lang.sysml.MetadataUsage;
-import org.omg.sysml.lang.sysml.Type;
+import org.omg.sysml.lang.sysml.*;
 
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-// base core of the DigitalTwinLibrary: every feature written in the model has to land in a slot, nothing is skipped silently
 public abstract class DTCore extends Core<Type> {
 
 	private final Set<Element> inSlots = new HashSet<>();
@@ -27,6 +23,10 @@ public abstract class DTCore extends Core<Type> {
 		List<Feature> features = ownFeatures(owner);
 		fillDTSlots(owner, features);
 		for (Feature feature : features) {
+			if (feature instanceof Usage && feature.getName() == null) {
+				throw new IllegalArgumentException("'%s': a %s has no name"
+						.formatted(owner.getName(), feature.eClass().getName()));
+			}
 			if (!inSlots.contains(feature)) {
 				throw new IllegalArgumentException("'%s': '%s' does not fit any slot of %s"
 						.formatted(owner.getName(), feature.getName(), owner.getClass().getSimpleName()));
